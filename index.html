@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Island Mainland Painting Co. — Barrie, ON</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --teal: #0D7377;
+            --teal-dark: #095256;
+            --teal-light: #14A3A8;
+            --coral: #E07A5F;
+            --coral-light: #F2CC8F;
+            --sand: #F4E4C1;
+            --sand-light: #FDF6EC;
+            --cream: #FFF8F0;
+            --white: #FFFFFF;
+            --dark: #2D2D2D;
+            --text: #3D3D3D;
+            --text-light: #6B6B6B;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: var(--text);
+            background: var(--sand-light);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* ===== NAV ===== */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(9, 82, 86, 0.95);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            padding: 0.75rem 0;
+            transition: all 0.3s ease;
+        }
+        nav.scrolled {
+            padding: 0.4rem 0;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.2);
+        }
+        .nav-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            text-decoration: none;
+        }
+        .nav-logo i {
+            font-size: 1.8rem;
+            color: var(--coral-light);
+        }
+        .nav-logo span {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--white);
+            letter-spacing: -0.5px;
+        }
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+        .nav-links a {
+            color: rgba(255,255,255,0.85);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: color 0.3s;
+            position: relative;
+        }
+        .nav-links a:hover {
+            color: var(--coral-light);
+        }
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--coral-light);
+            transition: width 0.3s;
+        }
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+        .hamburger {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--white);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        /* ===== HERO ===== */
+        .hero {
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            overflow: hidden;
+        }
+        .hero-bg {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(9,82,86,0.75) 0%, rgba(13,115,119,0.65) 40%, rgba(224,122,95,0.5) 100%),
+                        url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1920&fit=crop&q=80') center/cover no-repeat;
+            z-index: 0;
+        }
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            max-width: 800px;
+            padding: 2rem;
+        }
+        .hero-badge {
+            display: inline-block;
+            background: var(--coral);
+            color: var(--white);
+            padding: 0.4rem 1.2rem;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 1.5rem;
+        }
+        .hero h1 {
+            font-size: clamp(2.5rem, 6vw, 4.5rem);
+            font-weight: 800;
+            color: var(--white);
+            line-height: 1.1;
+            margin-bottom: 1rem;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+        .hero h1 .accent {
+            color: var(--coral-light);
+        }
+        .hero p {
+            font-size: clamp(1.05rem, 2vw, 1.3rem);
+            color: rgba(255,255,255,0.9);
+            margin-bottom: 2rem;
+            max-width: 550px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .hero-btns {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .btn {
+            display: inline-block;
+            padding: 0.85rem 2rem;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 1rem;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+        .btn-primary {
+            background: var(--coral);
+            color: var(--white);
+        }
+        .btn-primary:hover {
+            background: #cf6d50;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(224,122,95,0.4);
+        }
+        .btn-outline {
+            border-color: var(--white);
+            color: var(--white);
+        }
+        .btn-outline:hover {
+            background: var(--white);
+            color: var(--teal-dark);
+            transform: translateY(-2px);
+        }
+        .hero-scroll {
+            position: absolute;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            color: var(--white);
+            font-size: 2rem;
+            animation: bounce 2s infinite;
+            opacity: 0.7;
+        }
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateX(-50%) translateY(0); }
+            40% { transform: translateX(-50%) translateY(-15px); }
+            60% { transform: translateX(-50%) translateY(-8px); }
+        }
+
+        /* ===== SECTION COMMON ===== */
+        .section {
+            padding: 5rem 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .section-header {
+            text-align: center;
+            margin-bottom: 3.5rem;
+        }
+        .section-header h2 {
+            font-size: clamp(2rem, 4vw, 2.8rem);
+            color: var(--teal-dark);
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+        }
+        .section-header .divider {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-top: 0.75rem;
+        }
+        .divider-line {
+            width: 50px;
+            height: 3px;
+            background: var(--coral);
+            border-radius: 2px;
+        }
+        .divider-dot {
+            width: 10px;
+            height: 10px;
+            background: var(--teal-light);
+            border-radius: 50%;
+        }
+        .section-header p {
+            color: var(--text-light);
+            max-width: 550px;
+            margin: 1rem auto 0;
+            font-size: 1.05rem;
+        }
+
+        /* ===== SERVICES ===== */
+        #services {
+            background: var(--white);
+        }
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 1.8rem;
+        }
+        .service-card {
+            background: var(--sand-light);
+            border-radius: 16px;
+            overflow: hidden;
+            transition: all 0.35s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+            border: 1px solid rgba(0,0,0,0.04);
+        }
+        .service-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 35px rgba(13,115,119,0.15);
+        }
+        .service-card-img {
+            height: 200px;
+            background-size: cover;
+            background-position: center;
+            position: relative;
+        }
+        .service-card-img .overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(9,82,86,0.6), transparent);
+        }
+        .service-card-body {
+            padding: 1.5rem;
+        }
+        .service-card-body .icon-circle {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            margin-bottom: 1rem;
+        }
+        .icon-teal { background: var(--teal); color: var(--white); }
+        .icon-coral { background: var(--coral); color: var(--white); }
+        .icon-sand { background: var(--coral-light); color: var(--teal-dark); }
+        .icon-dark { background: var(--teal-dark); color: var(--sand-light); }
+        .service-card-body h3 {
+            font-size: 1.2rem;
+            color: var(--teal-dark);
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+        }
+        .service-card-body p {
+            color: var(--text-light);
+            font-size: 0.93rem;
+            line-height: 1.6;
+        }
+
+        /* ===== ABOUT ===== */
+        #about {
+            background: var(--sand-light);
+        }
+        .about-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            align-items: center;
+        }
+        .about-img {
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            position: relative;
+        }
+        .about-img img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+        .about-img .palm-badge {
+            position: absolute;
+            bottom: -15px;
+            right: -15px;
+            background: var(--coral);
+            color: var(--white);
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            box-shadow: 0 5px 20px rgba(224,122,95,0.4);
+        }
+        .about-text h2 {
+            font-size: clamp(1.8rem, 3.5vw, 2.4rem);
+            color: var(--teal-dark);
+            margin-bottom: 1rem;
+            font-weight: 800;
+        }
+        .about-text .tagline {
+            color: var(--coral);
+            font-weight: 600;
+            font-size: 1.05rem;
+            margin-bottom: 1.25rem;
+            letter-spacing: 0.5px;
+        }
+        .about-text p {
+            color: var(--text-light);
+            margin-bottom: 1rem;
+        }
+        .about-stats {
+            display: flex;
+            gap: 2rem;
+            margin-top: 1.5rem;
+            flex-wrap: wrap;
+        }
+        .stat-item {
+            text-align: center;
+        }
+        .stat-num {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: var(--teal);
+        }
+        .stat-label {
+            font-size: 0.85rem;
+            color: var(--text-light);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* ===== CONTACT ===== */
+        #contact {
+            background: var(--teal-dark);
+            color: var(--white);
+        }
+        #contact .section-header h2 {
+            color: var(--white);
+        }
+        #contact .section-header p {
+            color: rgba(255,255,255,0.75);
+        }
+        #contact .divider-line {
+            background: var(--coral-light);
+        }
+        #contact .divider-dot {
+            background: var(--coral);
+        }
+        .contact-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            align-items: start;
+        }
+        .contact-info {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+        .contact-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+        .contact-item i {
+            font-size: 1.4rem;
+            color: var(--coral-light);
+            margin-top: 3px;
+        }
+        .contact-item h4 {
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 0.2rem;
+            color: var(--white);
+        }
+        .contact-item span, .contact-item a {
+            color: rgba(255,255,255,0.8);
+            font-size: 0.95rem;
+            text-decoration: none;
+        }
+        .contact-item a:hover {
+            color: var(--coral-light);
+        }
+        .contact-form {
+            background: rgba(255,255,255,0.08);
+            border-radius: 16px;
+            padding: 2rem;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .contact-form h3 {
+            font-size: 1.3rem;
+            margin-bottom: 1.25rem;
+            color: var(--white);
+        }
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            border-radius: 10px;
+            border: 1px solid rgba(255,255,255,0.2);
+            background: rgba(255,255,255,0.1);
+            color: var(--white);
+            font-size: 0.95rem;
+            font-family: inherit;
+            transition: all 0.3s;
+        }
+        .form-group input::placeholder,
+        .form-group textarea::placeholder {
+            color: rgba(255,255,255,0.5);
+        }
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--coral-light);
+            background: rgba(255,255,255,0.15);
+        }
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        .btn-submit {
+            width: 100%;
+            background: var(--coral);
+            color: var(--white);
+            border: none;
+            padding: 0.9rem;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .btn-submit:hover {
+            background: #cf6d50;
+            box-shadow: 0 6px 20px rgba(224,122,95,0.4);
+        }
+
+        /* ===== FOOTER ===== */
+        footer {
+            background: var(--teal-dark);
+            border-top: 1px solid rgba(255,255,255,0.1);
+            text-align: center;
+            padding: 2rem;
+            color: rgba(255,255,255,0.6);
+            font-size: 0.9rem;
+        }
+        footer .footer-tag {
+            color: var(--coral-light);
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                background: rgba(9,82,86,0.98);
+                flex-direction: column;
+                padding: 1.5rem;
+                gap: 1rem;
+                text-align: center;
+            }
+            .nav-links.active {
+                display: flex;
+            }
+            .hamburger {
+                display: block;
+            }
+            .about-grid,
+            .contact-grid {
+                grid-template-columns: 1fr;
+            }
+            .about-img {
+                order: -1;
+            }
+            .hero-btns {
+                flex-direction: column;
+                align-items: center;
+            }
+            .services-grid {
+                grid-template-columns: 1fr;
+            }
+            .section {
+                padding: 3rem 1.25rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hero h1 {
+                font-size: 2rem;
+            }
+            .hero p {
+                font-size: 0.95rem;
+            }
+            .about-stats {
+                flex-direction: column;
+                gap: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== NAVIGATION ===== -->
+    <nav id="navbar">
+        <div class="nav-inner">
+            <a href="#" class="nav-logo">
+                <i class="fa-solid fa-palette"></i>
+                <span>Island Mainland Painting Co.</span>
+            </a>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#services">Services</a></li>
+                <li><a href="#about">About</a></li>
+                <li><a href="#contact">Contact</a></li>
+            </ul>
+            <button class="hamburger" id="hamburger" aria-label="Menu">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ===== HERO ===== -->
+    <section class="hero" id="home">
+        <div class="hero-bg"></div>
+        <div class="hero-content">
+            <span class="hero-badge">🌴 Barrie's Coastal Paint Pros</span>
+            <h1>Where Every Wall Tells an <span class="accent">Island</span> Story</h1>
+            <p>Bringing the warmth of coastal living to homes and businesses across Barrie &mdash; professional painting with a tropical twist since 2008.</p>
+            <div class="hero-btns">
+                <a href="#contact" class="btn btn-primary">Get Free Estimate</a>
+                <a href="#services" class="btn btn-outline">Our Services</a>
+            </div>
+        </div>
+        <div class="hero-scroll">
+            <i class="fa-solid fa-chevron-down"></i>
+        </div>
+    </section>
+
+    <!-- ===== SERVICES ===== -->
+    <section class="section" id="services">
+        <div class="section-header">
+            <h2>Our Painting Services</h2>
+            <div class="divider">
+                <span class="divider-line"></span>
+                <span class="divider-dot"></span>
+                <span class="divider-line"></span>
+            </div>
+            <p>From cozy interiors to grand commercial spaces &mdash; we paint it all with island-inspired care.</p>
+        </div>
+        <div class="services-grid">
+            <!-- Interior -->
+            <div class="service-card">
+                <div class="service-card-img" style="background-image: url('https://images.unsplash.com/photo-1540541338287-41700207dee6?w=600&fit=crop&q=80');">
+                    <div class="overlay"></div>
+                </div>
+                <div class="service-card-body">
+                    <div class="icon-circle icon-teal"><i class="fa-solid fa-couch"></i></div>
+                    <h3>Interior Painting</h3>
+                    <p>Transform your living spaces with flawless finishes. From accent walls to full-home repaints, we bring warmth and color inside.</p>
+                </div>
+            </div>
+            <!-- Exterior -->
+            <div class="service-card">
+                <div class="service-card-img" style="background-image: url('https://images.unsplash.com/photo-1562259929-b4e1fd3aef09?w=600&fit=crop&q=80');">
+                    <div class="overlay"></div>
+                </div>
+                <div class="service-card-body">
+                    <div class="icon-circle icon-coral"><i class="fa-solid fa-house"></i></div>
+                    <h3>Exterior Painting</h3>
+                    <p>Boost curb appeal and protect your property. Our weather-ready coatings stand up to Ontario's seasons with coastal durability.</p>
+                </div>
+            </div>
+            <!-- Commercial -->
+            <div class="service-card">
+                <div class="service-card-img" style="background-image: url('https://images.unsplash.com/photo-1589939705384-5185137a7f0f?w=600&fit=crop&q=80');">
+                    <div class="overlay"></div>
+                </div>
+                <div class="service-card-body">
+                    <div class="icon-circle icon-sand"><i class="fa-solid fa-building"></i></div>
+                    <h3>Commercial Painting</h3>
+                    <p>Keep your business looking fresh. We work around your schedule with minimal disruption &mdash; offices, retail, restaurants, and more.</p>
+                </div>
+            </div>
+            <!-- Cabinet Refinishing -->
+            <div class="service-card">
+                <div class="service-card-img" style="background-image: url('https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=600&fit=crop&q=80');">
+                    <div class="overlay"></div>
+                </div>
+                <div class="service-card-body">
+                    <div class="icon-circle icon-dark"><i class="fa-solid fa-cabinet-filing"></i></div>
+                    <h3>Cabinet Refinishing</h3>
+                    <p>Give your kitchen a coastal makeover without the full remodel cost. Spray finishes, custom colors, and durable topcoats.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== ABOUT ===== -->
+    <section class="section" id="about">
+        <div class="section-header">
+            <h2>About Island Mainland Painting Co.</h2>
+            <div class="divider">
+                <span class="divider-line"></span>
+                <span class="divider-dot"></span>
+                <span class="divider-line"></span>
+            </div>
+            <p>Serving Barrie and surrounding areas with passion, precision, and a splash of island spirit.</p>
+        </div>
+        <div class="about-grid">
+            <div class="about-img">
+                <img src="https://images.unsplash.com/photo-1537956965359-7573183d1f57?w=600&fit=crop&q=80" alt="Professional painting by Island Mainland Painting Co." loading="lazy">
+                <div class="palm-badge">
+                    <i class="fa-solid fa-tree-palm"></i>
+                </div>
+            </div>
+            <div class="about-text">
+                <span class="tagline">🏝️ Painting Barrie Beautiful Since 2008</span>
+                <h2>Coastal Craftsmanship, Local Care</h2>
+                <p>We're not just painters &mdash; we're color curators, surface whisperers, and proud members of the Barrie community. Every brushstroke is backed by over 15 years of experience, premium Sherwin-Williams and Benjamin Moore products, and a genuine love for what we do.</p>
+                <p>Why the island vibe? Because your home should feel like a getaway. We bring that relaxed, sun-kissed energy to every project &mdash; whether it's a downtown condo, a lakeside cottage, or a bustling commercial space.</p>
+                <div class="about-stats">
+                    <div class="stat-item">
+                        <div class="stat-num">15+</div>
+                        <div class="stat-label">Years in Business</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-num">2,500+</div>
+                        <div class="stat-label">Projects Completed</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-num">100%</div>
+                        <div class="stat-label">Satisfaction Rate</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== CONTACT ===== -->
+    <section class="section" id="contact">
+        <div class="section-header">
+            <h2>Let's Paint Your Paradise</h2>
+            <div class="divider">
+                <span class="divider-line"></span>
+                <span class="divider-dot"></span>
+                <span class="divider-line"></span>
+            </div>
+            <p>Ready to transform your space? Give us a call or drop us a message &mdash; we'd love to hear from you.</p>
+        </div>
+        <div class="contact-grid">
+            <div class="contact-info">
+                <div class="contact-item">
+                    <i class="fa-solid fa-phone"></i>
+                    <div>
+                        <h4>Phone</h4>
+                        <a href="tel:+1-705-790-7896">(705) 790-7896</a>
+                    </div>
+                </div>
+                <div class="contact-item">
+                    <i class="fa-solid fa-location-dot"></i>
+                    <div>
+                        <h4>Location</h4>
+                        <span>Barrie, Ontario, Canada</span>
+                    </div>
+                </div>
+                <div class="contact-item">
+                    <i class="fa-solid fa-clock"></i>
+                    <div>
+                        <h4>Hours</h4>
+                        <span>Mon &ndash; Fri: 7:00 AM &ndash; 6:00 PM<br>Sat: 8:00 AM &ndash; 4:00 PM<br>Sun: Closed</span>
+                    </div>
+                </div>
+                <div class="contact-item">
+                    <i class="fa-solid fa-tag"></i>
+                    <div>
+                        <h4>Service Area</h4>
+                        <span>Barrie, Innisfil, Oro-Medonte, Springwater &amp; Simcoe County</span>
+                    </div>
+                </div>
+            </div>
+            <div class="contact-form">
+                <h3>Request a Free Quote</h3>
+                <form action="#" method="post">
+                    <div class="form-group">
+                        <input type="text" name="name" placeholder="Your Name" required>
+                    </div>
+                    <div class="form-group">
+                        <input type="email" name="email" placeholder="Your Email" required>
+                    </div>
+                    <div class="form-group">
+                        <input type="tel" name="phone" placeholder="Phone Number">
+                    </div>
+                    <div class="form-group">
+                        <textarea name="message" placeholder="Tell us about your painting project (service type, approximate size, timing...)"></textarea>
+                    </div>
+                    <button type="submit" class="btn-submit">
+                        <i class="fa-solid fa-paper-plane"></i> Send Message
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== FOOTER ===== -->
+    <footer>
+        <p>&copy; 2025 <span class="footer-tag">Island Mainland Painting Co.</span> &mdash; Barrie, ON. All rights reserved. 🌴</p>
+    </footer>
+
+    <script>
+        // Hamburger toggle
+        const hamburger = document.getElementById('hamburger');
+        const navLinks = document.getElementById('navLinks');
+        hamburger.addEventListener('click', () => {
+            navLinks.classList.toggle('active');
+        });
+
+        // Smooth scroll for nav links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth' });
+                    navLinks.classList.remove('active');
+                }
+            });
+        });
+
+        // Navbar scroll effect
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+    </script>
+
+</body>
+</html>
